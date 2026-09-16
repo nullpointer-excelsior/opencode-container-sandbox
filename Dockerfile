@@ -105,9 +105,11 @@ RUN apt-get update && apt-get install -y \
     curl \
     git \
     ca-certificates \
+    fontconfig \
     python3.12 \
     python3.12-venv \
     python3-pip \
+    unzip \
     libpython3.12 \
     && rm -rf /var/lib/apt/lists/* \
     && ln -sf /usr/bin/python3.12 /usr/bin/python \
@@ -136,6 +138,17 @@ ENV SDKMAN_DIR=/root/.sdkman
 COPY --from=builder $SDKMAN_DIR $SDKMAN_DIR
 ENV JAVA_HOME=$SDKMAN_DIR/candidates/java/current
 ENV PATH=$JAVA_HOME/bin:$SDKMAN_DIR/candidates/maven/current/bin:$SDKMAN_DIR/candidates/gradle/current/bin:$PATH
+
+# Opencode
+RUN curl -fsSL https://opencode.ai/install | bash
+
+# Install JetBrainsMono Nerd Font
+RUN mkdir -p /root/.local/share/fonts \
+    && cd /root/.local/share/fonts \
+    && curl -fLo JetBrainsMono.zip https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip \
+    && unzip JetBrainsMono.zip -d JetBrainsMono \
+    && rm JetBrainsMono.zip \
+    && fc-cache -fv
 
 # Configure working directory
 WORKDIR /workspace
