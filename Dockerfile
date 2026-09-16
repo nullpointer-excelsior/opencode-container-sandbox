@@ -24,16 +24,18 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # ============================================================================
-# PYTHON 3.12 + uv + pip
+# PYTHON 3.14 + uv + pip
 # ============================================================================
-RUN apt-get update && apt-get install -y \
-    python3.12 \
-    python3.12-venv \
+RUN apt-get update && apt-get install -y software-properties-common \
+    && add-apt-repository -y ppa:deadsnakes/ppa \
+    && apt-get update && apt-get install -y \
+    python3.14 \
+    python3.14-venv \
     python3-pip \
-    libpython3.12 \
+    libpython3.14 \
     && rm -rf /var/lib/apt/lists/* \
-    && ln -sf /usr/bin/python3.12 /usr/bin/python \
-    && ln -sf /usr/bin/python3.12 /usr/bin/python3
+    && ln -sf /usr/bin/python3.14 /usr/bin/python \
+    && ln -sf /usr/bin/python3.14 /usr/bin/python3
 
 # Install uv (Python package installer)
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
@@ -97,32 +99,34 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Metadata
 LABEL maintainer="devops@example.com"
-LABEL description="Multi-runtime development environment: Python 3.12, Node.js, Go, Java (11,17,21,25)"
+LABEL description="Multi-runtime development environment: Python 3.14, Node.js, Go, Java (11,17,21,25)"
 LABEL version="1.0"
 
 # Install minimal runtime dependencies + Python (arch-independent)
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y software-properties-common \
+    && add-apt-repository -y ppa:deadsnakes/ppa \
+    && apt-get update && apt-get install -y \
     curl \
     git \
     ca-certificates \
     bat \
     fontconfig \
     ffmpeg \
-    python3.12 \
-    python3.12-venv \
+    python3.14 \
+    python3.14-venv \
     python3-pip \
     unzip \
     wget \
     htop \
     jq \
     lsd \
-    libpython3.12 \
+    libpython3.14 \
     ripgrep \
     yq \
     zsh \
     && rm -rf /var/lib/apt/lists/* \
-    && ln -sf /usr/bin/python3.12 /usr/bin/python \
-    && ln -sf /usr/bin/python3.12 /usr/bin/python3
+    && ln -sf /usr/bin/python3.14 /usr/bin/python \
+    && ln -sf /usr/bin/python3.14 /usr/bin/python3
 
 # Copy uv
 ENV UV_LINK_MODE=copy
