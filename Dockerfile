@@ -105,12 +105,21 @@ RUN apt-get update && apt-get install -y \
     curl \
     git \
     ca-certificates \
+    bat \
     fontconfig \
+    ffmpeg \
     python3.12 \
     python3.12-venv \
     python3-pip \
     unzip \
+    wget \
+    htop \
+    jq \
+    lsd \
     libpython3.12 \
+    ripgrep \
+    yq \
+    zsh \
     && rm -rf /var/lib/apt/lists/* \
     && ln -sf /usr/bin/python3.12 /usr/bin/python \
     && ln -sf /usr/bin/python3.12 /usr/bin/python3
@@ -139,8 +148,11 @@ COPY --from=builder $SDKMAN_DIR $SDKMAN_DIR
 ENV JAVA_HOME=$SDKMAN_DIR/candidates/java/current
 ENV PATH=$JAVA_HOME/bin:$SDKMAN_DIR/candidates/maven/current/bin:$SDKMAN_DIR/candidates/gradle/current/bin:$PATH
 
-# Opencode
-RUN curl -fsSL https://opencode.ai/install | bash
+# Configure Zsh with Oh My Zsh and plugins
+RUN RUNZSH=no CHSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" \
+    && git clone https://github.com/zsh-users/zsh-autosuggestions.git /root/.oh-my-zsh/custom/plugins/zsh-autosuggestions \
+    && git clone https://github.com/zsh-users/zsh-syntax-highlighting.git /root/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting \
+    && sed -i 's/^plugins=(git)$/plugins=(git zsh-autosuggestions zsh-syntax-highlighting)/' /root/.zshrc
 
 # Install JetBrainsMono Nerd Font
 RUN mkdir -p /root/.local/share/fonts \
@@ -149,6 +161,11 @@ RUN mkdir -p /root/.local/share/fonts \
     && unzip JetBrainsMono.zip -d JetBrainsMono \
     && rm JetBrainsMono.zip \
     && fc-cache -fv
+
+# Opencode
+ENV SHELL=/bin/zsh
+RUN curl -fsSL https://opencode.ai/install | bash
+ENV PATH=/root/.opencode/bin:$PATH
 
 # Configure working directory
 WORKDIR /workspace
@@ -160,4 +177,4 @@ EXPOSE 3000 8080
 VOLUME ["/workspace"]
 
 # Default command
-CMD ["/bin/bash"]
+CMD ["/bin/zsh"]
